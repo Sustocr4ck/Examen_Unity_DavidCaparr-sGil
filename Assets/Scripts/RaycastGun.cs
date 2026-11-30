@@ -5,16 +5,16 @@ using UnityEngine;
 public class RaycastGun : MonoBehaviour
 {
     public LineRenderer line;
-    public float lineFadeSpeed;
-    public float maxDistance;
+    public float lineFadeSpeed = 5f;
+    public float maxDistance = 100f;
     public LayerMask mask;
-    public float knockbackForce = 10;
+    public float knockbackForce = 10f;
 
- 
     void Update()
     {
-        line.startColor = new Color(line.startColor.r, line.startColor.g, line.startColor.b, line.startColor.a - Time.deltaTime * lineFadeSpeed);
-        line.endColor = new Color(line.endColor.r, line.endColor.g, line.endColor.b, line.endColor.a - Time.deltaTime * lineFadeSpeed);
+        float newAlpha = Mathf.Max(0, line.startColor.a - Time.deltaTime * lineFadeSpeed);
+        line.startColor = new Color(line.startColor.r, line.startColor.g, line.startColor.b, newAlpha);
+        line.endColor = new Color(line.endColor.r, line.endColor.g, line.endColor.b, newAlpha);
 
         if (InputManager.input.Player.Attack.WasPressedThisFrame())
         {
@@ -26,6 +26,9 @@ public class RaycastGun : MonoBehaviour
     {
         Vector3 origin = transform.position;
         Vector3 direction = transform.forward;
+
+        line.startColor = new Color(line.startColor.r, line.startColor.g, line.startColor.b, 1f);
+        line.endColor = new Color(line.endColor.r, line.endColor.g, line.endColor.b, 1f);
 
         line.positionCount = 2;
         line.SetPosition(0, origin);
@@ -41,9 +44,10 @@ public class RaycastGun : MonoBehaviour
                 enemy.Kill();
             }
 
-            if (hit.rigidbody != null)
+            Rigidbody rb = hit.collider.attachedRigidbody;
+            if (rb != null && !rb.isKinematic)
             {
-                hit.rigidbody.AddForceAtPosition(direction * knockbackForce, hit.point, ForceMode.Impulse);
+                rb.AddForceAtPosition(direction * knockbackForce, hit.point, ForceMode.Impulse);
             }
         }
         else
@@ -51,22 +55,4 @@ public class RaycastGun : MonoBehaviour
             line.SetPosition(1, origin + direction * maxDistance);
         }
     }
-
-
 }
-
-/*Kill Enemy (1pts)
-Implementa la función "Kill" del EnemyController.cs. Debería:
-Desactivar el rigidbody principal
-Desactivar su animator
-Desactivar su collider principal
-Activar los rigidbodies presentes en su esqueleto
-Eliminar el script EnemyController
-
-Hitscan Gun (1.75pts)
-Modifica el script RaycastGun.cs para que cuando se pulse el botón se lance un rayo.
-Al chocar con un enemigo llame a la función Kill.
-Al chocar con un elemento con rigidbody, se añada una fuerza a ese elemento en el punto de colisión.
-Se coloque el ultimo punto del line renderer en la posicion de colisión
-*/
-
