@@ -15,6 +15,7 @@ public class EnemyController : MonoBehaviour
 
     private Rigidbody rb;
     private Animator animator;
+
     private bool isMoving;
 
     private void Awake()
