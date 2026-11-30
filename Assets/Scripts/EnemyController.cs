@@ -5,7 +5,7 @@ using static UnityEngine.GraphicsBuffer;
 
 public class EnemyController : MonoBehaviour
 {
-     [Header("Movement & Rotation")]
+    [Header("Movement & Rotation")]
     public float speed = 3f;
     public float speedRotation = 5f;
     public float stoppingDistance = 3f;
@@ -15,6 +15,8 @@ public class EnemyController : MonoBehaviour
 
     private Rigidbody rb;
     private Animator animator;
+    private Collider mainCollider;
+    private Rigidbody[] skeletonRigidbodies;
 
     private bool isMoving;
 
@@ -22,6 +24,8 @@ public class EnemyController : MonoBehaviour
     {
         rb = GetComponent<Rigidbody>();
         animator = GetComponent<Animator>();
+        mainCollider = GetComponent<Collider>();
+        skeletonRigidbodies = GetComponentsInChildren<Rigidbody>();
     }
 
     private void Start()
@@ -52,10 +56,29 @@ public class EnemyController : MonoBehaviour
         animator.SetFloat("Velocity", isMoving ? 1f : 0f);
     }
 
-
     public void Kill()
     {
+        foreach (Rigidbody boneRb in skeletonRigidbodies)
+        {
+            boneRb.isKinematic = false;
+        }
+
+        if (rb != null)
+        {
+            rb.isKinematic = true;
+            rb.detectCollisions = false;
+        }
+
+        if (animator != null)
+        {
+            animator.enabled = false;
+        }
+
+        if (mainCollider != null)
+        {
+            mainCollider.enabled = false;
+        }
+
+        Destroy(this);
     }
 }
-
-
