@@ -27,9 +27,6 @@ public class RaycastGun : MonoBehaviour
         Vector3 origin = transform.position;
         Vector3 direction = transform.forward;
 
-        line.startColor = new Color(line.startColor.r, line.startColor.g, line.startColor.b, 1f);
-        line.endColor = new Color(line.endColor.r, line.endColor.g, line.endColor.b, 1f);
-
         line.positionCount = 2;
         line.SetPosition(0, origin);
 
