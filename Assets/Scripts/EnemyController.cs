@@ -5,19 +5,56 @@ using static UnityEngine.GraphicsBuffer;
 
 public class EnemyController : MonoBehaviour
 {
-    public float speedRotation;
-    public float stoppingDistance;
+     [Header("Movement & Rotation")]
+    public float speed = 3f;
+    public float speedRotation = 5f;
+    public float stoppingDistance = 3f;
+
+    [Header("Target")]
+    public Transform target;
+
+    private Rigidbody rb;
+    private Animator animator;
+    private bool isMoving;
+
+    private void Awake()
+    {
+        rb = GetComponent<Rigidbody>();
+        animator = GetComponent<Animator>();
+    }
+
     private void Start()
     {
-
+        if (target == null)
+        {
+            GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+            if (playerObj != null) target = playerObj.transform;
+        }
     }
+
     private void Update()
     {
+        if (target == null) return;
 
+        Vector3 direction = target.position - transform.position;
+        direction.y = 0f;
+
+        float distance = direction.magnitude;
+        isMoving = distance > stoppingDistance;
+
+        if (direction != Vector3.zero)
+        {
+            Quaternion targetRotation = Quaternion.LookRotation(direction);
+            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, speedRotation * Time.deltaTime);
+        }
+
+        animator.SetFloat("Velocity", isMoving ? 1f : 0f);
     }
+
 
     public void Kill()
     {
-
     }
 }
+
+
